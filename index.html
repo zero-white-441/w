@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Portal Redirector</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f4f4f4; }
+        .loader { border: 8px solid #f3f3f3; border-top: 8px solid #3498db; border-radius: 50%; width: 50px; height: 50px; animation: spin 2s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg ); } 100% { transform: rotate(360deg); } }
+        #message { margin-top: 20px; color: #555; }
+    </style>
+</head>
+<body>
+    <div style="text-align: center;">
+        <div class="loader"></div>
+        <div id="message">WiFi Portal သို့ ကူးပြောင်းနေသည်...</div>
+    </div>
+    <script>
+        const ENCRYPTION_KEY_MATERIAL = 'wifi-portal-secure-key-2024-aes256';
+        function decryptUrl(encryptedUrl) {
+            try {
+                let standardB64 = encryptedUrl.replace(/-/g, '+').replace(/_/g, '/');
+                const decrypted = CryptoJS.AES.decrypt(standardB64, ENCRYPTION_KEY_MATERIAL);
+                return decrypted.toString(CryptoJS.enc.Utf8);
+            } catch (e) { return null; }
+        }
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            if (code) {
+                const targetUrl = decryptUrl(code);
+                if (targetUrl && targetUrl.startsWith('http' )) {
+                    window.location.href = targetUrl;
+                } else { document.getElementById('message').innerText = "ကုဒ် မှားယွင်းနေပါသည် သို့မဟုတ် သက်တမ်းကုန်သွားပါပြီ။"; }
+            } else { document.getElementById('message').innerText = "Redirector အဆင်သင့်ဖြစ်နေပါပြီ။ ကုဒ် ထည့်သွင်းပေးပါ။"; }
+        };
+    </script>
+</body>
+</html>
